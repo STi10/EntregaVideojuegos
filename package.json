@@ -1,0 +1,27 @@
+{
+  "name": "games-catalog-api",
+  "version": "1.0.0",
+  "description": "API REST autenticada para gestionar un catálogo de videojuegos y sus estudios de desarrollo (JWT, Zod, PostgreSQL).",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
+  },
+  "keywords": [
+    "express",
+    "jwt",
+    "zod",
+    "postgresql",
+    "rest-api"
+  ],
+  "author": "David Montero Hernández",
+  "license": "MIT",
+  "dependencies": {
+    "bcrypt": "^5.1.1",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2",
+    "pg": "^8.13.1",
+    "zod": "^3.24.1"
+  }
+}

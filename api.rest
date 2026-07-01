@@ -1,0 +1,103 @@
+### ============================================================
+###  Pruebas de la API con la extensión REST Client de VS Code.
+###  Ejecuta las peticiones de arriba a abajo:
+###  1) registra un usuario, 2) haz login (guarda el token),
+###  3) usa {{token}} en las peticiones protegidas.
+### ============================================================
+
+@baseUrl = http://localhost:3000
+
+### 1. Registrar un usuario (público) -> 201
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "username": "dave",
+  "email": "dave@test.com",
+  "password": "Secret123"
+}
+
+### 2. Login (público) -> { token }
+# @name login
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "dave@test.com",
+  "password": "Secret123"
+}
+
+### Guardamos el token de la respuesta anterior
+@token = {{login.response.body.token}}
+
+### 3. Listar videojuegos (público, incluye studio_name)
+GET {{baseUrl}}/api/games
+
+### 4. Obtener un videojuego por id (público)
+GET {{baseUrl}}/api/games/1
+
+### 5. Listar estudios (público)
+GET {{baseUrl}}/api/studios
+
+### 6. Estudio + sus videojuegos (público, JOIN)
+GET {{baseUrl}}/api/studios/2/games
+
+### 7. Crear estudio SIN token -> 401
+POST {{baseUrl}}/api/studios
+Content-Type: application/json
+
+{ "name": "FromSoftware", "country": "Japón", "founded_year": 1986 }
+
+### 8. Crear estudio CON token -> 201
+POST {{baseUrl}}/api/studios
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{ "name": "FromSoftware", "country": "Japón", "founded_year": 1986 }
+
+### 9. Actualizar estudio (protegido) -> 200 / 404
+PUT {{baseUrl}}/api/studios/4
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{ "name": "FromSoftware Inc.", "country": "Japón", "founded_year": 1986 }
+
+### 10. Crear videojuego (protegido) -> 201
+POST {{baseUrl}}/api/games
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "title": "Elden Ring",
+  "genre": "RPG",
+  "release_year": 2022,
+  "price": 59.99,
+  "studio_id": 4
+}
+
+### 11. Actualizar videojuego (protegido) -> 200
+PUT {{baseUrl}}/api/games/5
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "title": "Elden Ring: Shadow of the Erdtree",
+  "genre": "RPG",
+  "release_year": 2024,
+  "price": 39.99,
+  "studio_id": 4
+}
+
+### 12. Eliminar estudio con juegos asociados -> 409 Conflict
+DELETE {{baseUrl}}/api/studios/4
+Authorization: Bearer {{token}}
+
+### 13. Eliminar videojuego (protegido) -> 200
+DELETE {{baseUrl}}/api/games/5
+Authorization: Bearer {{token}}
+
+### 14. Validación con Zod (password débil) -> 400
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{ "username": "ana", "email": "ana@test.com", "password": "weak" }

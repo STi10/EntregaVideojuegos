@@ -1,0 +1,7 @@
+node_modules/
+.env
+*.log
+
+# No versionar el paquete ZIP ni el PDF del enunciado
+games-catalog-api.zip
+actividad-evaluativa-api-autenticada.pdf
